@@ -1,0 +1,22 @@
+name: Build LiveTranslator APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - name: Unzip and Build APK
+        run: |
+          mkdir -p project
+          unzip -q LiveTranslator.zip -d project
+          PROJ_DIR=$(find project -name "settings.gradle*" -exec dirname {} \; | head -n 1)
+          cd "$PROJ_DIR"
+          gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LiveTranslator-APK
+          path: project/**/app/build/outputs/apk/debug/*.apk
